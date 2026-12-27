@@ -1,0 +1,37 @@
+
+name: Build Matukovyi Yumor
+
+on:
+  push:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Prepare project
+        run: |
+          unzip -q siliconeball-fabric.zip -d mod
+          chmod +x mod/gradlew
+
+      - name: Build mod
+        run: |
+          cd mod
+          ./gradlew build
+
+      - name: Upload mod
+        uses: actions/upload-artifact@v4
+        with:
+          name: matukovyi-yumor-mod
+          path: mod/build/libs/*.jar
+          if-no-files-found: error
